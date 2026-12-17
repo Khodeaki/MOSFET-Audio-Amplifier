@@ -1,0 +1,156 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=20mm,top=23mm,bottom=22mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,graphicx,booktabs,tabularx,array,xcolor,caption,fancyhdr,hyperref,microtype,siunitx}
+\definecolor{navy}{HTML}{17354A}\definecolor{teal}{HTML}{176C70}\definecolor{muted}{HTML}{52636C}
+\usepackage{titlesec}
+\titleformat{\section}{\Large\bfseries\color{navy}}{}{0pt}{}
+\titleformat{\subsection}{\large\bfseries\color{teal}}{}{0pt}{}
+\setlength{\parindent}{0pt}\setlength{\parskip}{4pt}
+\captionsetup{font=small,labelfont={bf,color=teal}}
+\pagestyle{fancy}\fancyhf{}\fancyhead[L]{\small\color{muted} ELECTRONICS II / DESIGN PORTFOLIO}\fancyhead[R]{\small\color{muted} AMIRALI AKBARI}\fancyfoot[L]{\small\color{muted} Sharif University of Technology}\fancyfoot[R]{\small\thepage}\renewcommand{\headrulewidth}{0.4pt}
+\newcommand{\fig}[3]{\begin{center}\includegraphics[width=#2\linewidth,height=0.23\textheight,keepaspectratio]{figures/#1}\captionof{figure}{#3}\end{center}}
+\newcommand{\pair}[4]{\begin{center}\begin{minipage}{.48\linewidth}\centering\includegraphics[width=\linewidth,height=0.18\textheight,keepaspectratio]{figures/#1}\captionof{figure}{#2}\end{minipage}\hfill\begin{minipage}{.48\linewidth}\centering\includegraphics[width=\linewidth,height=0.18\textheight,keepaspectratio]{figures/#3}\captionof{figure}{#4}\end{minipage}\end{center}}
+\newcommand{\note}[1]{\par\smallskip\noindent\textcolor{teal}{\textbf{Verification note.}} #1\par}
+\begin{document}
+{\color{teal}\small\bfseries UNDERGRADUATE CIRCUIT DESIGN PROJECT \hfill 2026}\par\vspace{4mm}
+{\Huge\bfseries\color{navy} Multistage MOSFET--BJT\\Audio Amplifier}\par\vspace{2mm}
+{\large Design, bias analysis, feedback and power-stage evaluation}\par\vspace{3mm}
+Amirali Akbari \quad | \quad Department of Electrical Engineering\\Sharif University of Technology\par
+\vspace{2mm}\textcolor{teal}{\rule{\linewidth}{1pt}}
+\section{Phase I / Open-loop multistage amplifier}
+The first phase develops a high-gain differential amplifier for a $500\,\Omega$ load using a dual $\pm10\,\mathrm{V}$ supply. A MOSFET input pair, resistive loads, BJT buffering, a PMOS voltage-gain stage and a Darlington output buffer provide voltage gain while reducing interstage loading. Current mirrors establish bias currents. The circuit is direct-coupled and the output is biased near $3.8\,\mathrm{V}$ to accommodate the desired swing.
+\fig{p1_02_1.png}{1}{Original Phase I LTspice schematic. Editable schematic supplied in \texttt{phase1/amplifier.asc}.}
+\subsection{Design targets and reported results}
+\begin{tabularx}{\linewidth}{@{}Xll@{}}\toprule Metric & Target & Reported result\\\midrule
+Differential gain & $>54\,\mathrm{dB}$ & $69.7\,\mathrm{dB}$\\
+Common-mode rejection & $>80\,\mathrm{dB}$ & $118.6\,\mathrm{dB}$\\
+Output swing & $6\,\mathrm{V_{pp}}$ & $6\,\mathrm{V_{pp}}$\\
+Input resistance & $>50\,\mathrm{k}\Omega$ & $109\,\mathrm{k}\Omega$ (summary)\\
+Output resistance & $<5\,\mathrm{k}\Omega$ & $501\,\Omega$ (reported)\\
+Unloaded quiescent power & $<60\,\mathrm{mW}$ & $32.8\,\mathrm{mW}$\\
+Component cost (course units) & $\leq200$ & 127\\\bottomrule\end{tabularx}
+\note{This English portfolio report condenses the two original Persian submissions. Figures are original simulation evidence; LTspice has not been rerun. Inconsistent source values are explicitly identified.}
+\newpage
+\section{Phase I / DC bias and operating points}
+The reference branch uses diode-connected BJTs and a $70\,\mathrm{k}\Omega$ resistor. Assuming two junction drops of approximately $0.7\,\mathrm{V}$,
+\begin{align}
+I_{\mathrm{ref}}&\simeq\frac{10-(-10)-2(0.7)}{70\times10^3}=0.266\,\mathrm{mA},\\
+I_{D1}\simeq I_{D2}&\simeq I_{\mathrm{ref}}/2\approx0.13\,\mathrm{mA}.
+\end{align}
+The first-stage NMOS model uses $K'_n=250\,\mu\mathrm{A/V^2}$, $V_T=0.6\,\mathrm V$, $W/L=100$ and $\lambda=0.05\,\mathrm{V^{-1}}$. Neglecting channel-length modulation in the initial bias estimate,
+\begin{equation}
+V_{GS}\simeq V_T+\sqrt{\frac{2I_D}{K'_n(W/L)}} ,\qquad V_D\simeq 10-I_D(20\,\mathrm{k}\Omega).
+\end{equation}
+The source report estimates the first pair's drain voltage near $7.4\,\mathrm V$. The PNP buffer and PMOS stage establish the level required to drive the Darlington output. With a DC output of $3.8\,\mathrm V$, the load current is approximately $7.6\,\mathrm{mA}$.
+\begin{center}\begin{tabular}{@{}lrr@{}}\toprule Operating-point quantity & Hand estimate & LTspice report\\\midrule
+$I_{D1}, I_{D2}$ & $0.13\,\mathrm{mA}$ & $0.14\,\mathrm{mA}$\\
+$I_{D3}, I_{D4}$ & $0.13\,\mathrm{mA}$ & $0.13\,\mathrm{mA}$\\
+$I_{C1}, I_{C2}$ & $0.26\,\mathrm{mA}$ & $0.26\,\mathrm{mA}$\\
+$I_{C3}$ & $39\,\mu\mathrm{A}$ & $38\,\mu\mathrm{A}$\\
+$I_{C4}$ & $7.86\,\mathrm{mA}$ & $7.93\,\mathrm{mA}$\\
+$V_{DS1}, V_{DS2}$ & $8.1\,\mathrm{V}$ & $7.85\,\mathrm{V}$\\
+$V_{DS3}, V_{DS4}$ & $-4.55\,\mathrm{V}$ & $-3.41\,\mathrm{V}$\\
+$V_{CE1}, V_{CE2}$ & $-18\,\mathrm{V}$ & $-17.77\,\mathrm{V}$\\
+$V_{CE3}$ & $5.6\,\mathrm{V}$ & $5.46\,\mathrm{V}$\\
+$V_{CE4}$ & $6.2\,\mathrm{V}$ & $6.17\,\mathrm{V}$\\\bottomrule\end{tabular}\end{center}
+\fig{p1_04_2.png}{.92}{Phase I operating-point annotation from the original simulation.}
+Differences arise from approximate junction voltages, finite transistor output resistance and channel-length modulation. The operating point must be rechecked whenever load or bias components change.
+\newpage
+\section{Phase I / Small-signal and transient response}
+The small-signal model accounts for finite output resistances and loading by subsequent stages:
+\begin{align}
+g_{m,\mathrm{MOS}}&\simeq 2I_D/V_{OV}, &r_{o,\mathrm{MOS}}&\simeq 1/(\lambda I_D),\\
+g_{m,\mathrm{BJT}}&\simeq I_C/V_T, &r_\pi&\simeq \beta/g_m,\\
+R_{\mathrm{in,EF}}&\simeq r_\pi+(\beta+1)R_E,&A_{v,\mathrm{CS}}&\simeq -g_m R_{\mathrm{eff}}.
+\end{align}
+The original stage estimates are $-46.02$ and $-85.6$ for the voltage-gain stages, with buffering gains close to unity. Their product predicts approximately $3.94\times10^3$ (71.9 dB); the reported AC gain is 69.7 dB. Differential excitation uses AC magnitudes of 0.5 with opposite phases; common-mode excitation uses equal-phase signals.
+\begin{equation}
+\mathrm{CMRR}_{\mathrm{dB}}=20\log_{10}\left|\frac{A_d}{A_c}\right|.
+\end{equation}
+\pair{p1_07_1.png}{Differential AC response.}{p1_08_1.png}{Common-mode AC response.}
+\subsection{Swing, impedance and power}
+\pair{p1_11_1.png}{Original transient input.}{p1_11_2.png}{Original transient output.}
+The report shows a roughly $6\,\mathrm{V_{pp}}$ output without visible clipping in the illustrated test. The unloaded power estimate from the reported supply currents is $10(1.64+1.64)\,\mathrm{mA}=32.8\,\mathrm{mW}$.
+\note{The source body reports input resistance near $10^{12}\,\Omega$, inconsistent with its 109 k$\Omega$ summary. Also, its output-resistance estimate includes the 500 $\Omega$ load; the unloaded output resistance requires a separate test. The common-mode gain and CMRR entries differ slightly between sections. These values are retained as reported, not independently certified.}
+\newpage
+\section{Phase II / Closed-loop audio power amplifier}
+The second phase redesigns the open-loop circuit around an NMOS differential input, PNP voltage-amplification stage and a quasi-complementary Class-AB output stage. The positive half-cycle uses Q4 (NPN); the negative half-cycle uses the Q7/Q11 Sziklai pair. Diode-connected Q9 and Q10 provide a bias voltage to reduce crossover distortion. Global voltage feedback returns the output to the inverting MOSFET gate. The load is reduced from $500\,\Omega$ to $50\,\Omega$.
+\fig{p2_03_1.png}{1}{Original Phase II LTspice schematic. The editable circuit is in \texttt{phase2/amplifier.asc}.}
+\subsection{Feedback design}
+For midband operation, when the impedance of the $10\,\mu\mathrm F$ feedback capacitor is negligible,
+\begin{align}
+\beta_f&\simeq \frac{R_g}{R_f+R_g}, & A_{\mathrm{CL}}&=\frac{A}{1+A\beta_f},\\
+A_{\mathrm{CL}}&\xrightarrow{|A\beta_f|\gg1}1+\frac{R_f}{R_g}=1+\frac{180}{9}=21.
+\end{align}
+The original AC result at 1 kHz is 20.65 V/V (26.3 dB). The actual $R_g=9\,\mathrm{k}\Omega$ is below the specified 10 k$\Omega$ minimum. A proposed alternative of $R_g=10\,\mathrm{k}\Omega$, $R_f=190\,\mathrm{k}\Omega$ gives an ideal gain of 20; it has not been simulated here.
+\fig{p2_09_1.png}{.86}{Closed-loop frequency response from the submitted report.}
+\newpage
+\section{Phase II / Bias and feedback performance}
+With $R_3=150\,\mathrm{k}\Omega$, the nominal reference current becomes
+\begin{align}
+I_{\mathrm{ref}}&\simeq \frac{20-1.4}{150\times10^3}=124\,\mu\mathrm A,\\
+I_{D2}&\simeq\frac{0.7}{20\times10^3}=35\,\mu\mathrm A, & I_{D1}&\simeq89\,\mu\mathrm A,\\
+I_{\mathrm{VAS}}&\simeq\frac{-0.7-(-10)}{20\times10^3}=465\,\mu\mathrm A.
+\end{align}
+\begin{center}\begin{tabular}{@{}lr@{}}\toprule Reported operating-point result & Value\\\midrule
+Output DC voltage & $31.41\,\mathrm{mV}$\\
+Positive output transistor $I_C(Q4)$ & $928.2\,\mu\mathrm A$\\
+Negative driver $I_C(Q7)$ & $278.3\,\mu\mathrm A$\\
+Voltage-amplification current $I_C(Q8)$ & $473.1\,\mu\mathrm A$\\
+Bias voltage across diode-connected devices & approximately $1.32\,\mathrm V$\\\bottomrule\end{tabular}\end{center}
+\subsection{Open-loop versus closed-loop operation}
+\pair{p2_10_1.png}{With global negative feedback.}{p2_10_2.png}{Without feedback; severe clipping.}
+The high open-loop gain drives the output towards saturation for the same large input signal. Feedback stabilizes gain and increases the useful input range. In a linearized loop, an internally generated distortion component may be reduced by a factor approximately $1+T$, where $T=A\beta_f$. This approximation depends on the injection point and frequency; it does not apply once a stage saturates.
+\subsection{Load drive and efficiency}
+For a sinusoidal $16\,\mathrm{V_{pp}}$ output across $50\,\Omega$,
+\begin{equation}
+I_{L,\mathrm{pk}}=\frac{8}{50}=160\,\mathrm{mA},\qquad P_L=\frac{8^2}{2(50)}=0.64\,\mathrm W.
+\end{equation}
+An ideal Class-B stage on symmetric supplies has $\eta=\frac{\pi}{4}\frac{V_{\mathrm{pk}}}{V_{CC}}$, or 62.8\% at an 8 V peak and 10 V rail. The maximum ideal rail-to-rail value is 78.5\%; practical Class-AB bias and headroom reduce the achievable efficiency.
+\newpage
+\section{Phase II / Power and distortion characterization}
+The original transient tests reported a nominal input amplitude near 390 mV for a large output swing. The submitted power figures are $P_L=786.56\,\mathrm{mW}$ and $P_{\mathrm{total}}=1.134\,\mathrm W$.
+\begin{equation}
+\eta_{\mathrm{total}}=\frac{P_L}{P_{\mathrm{total}}}\times100\%=69.36\%.
+\end{equation}
+\pair{p2_11_1.png}{Power test input waveform.}{p2_12_1.png}{Power test output waveform.}
+\note{For a pure 16 Vpp sinusoid, the load power is 640 mW, not 786.56 mW. The latter corresponds to about 17.74 Vpp for a zero-offset sinusoid. The original summary lists 74.5\% efficiency while the detailed power calculation gives 69.36\%. A common operating point is needed to validate either efficiency claim.}
+\subsection{Harmonic distortion and supply rejection}
+\begin{align}
+\mathrm{THD}(\%)&=100\frac{\sqrt{\sum_{n=2}^{N} V_{n,\mathrm{rms}}^2}}{V_{1,\mathrm{rms}}},\\
+\mathrm{PSRR}_{\mathrm{dB}}&=20\log_{10}\left(\frac{V_{\mathrm{ripple,pp}}}{\Delta V_{\mathrm{out,pp}}}\right).
+\end{align}
+The original 1 kHz transient/Fourier tests reported THD of 0.375\% without injected bias noise and 0.374\% with noise. A 10 mV supply ripple produced a reported output ripple of 0.8 mV, corresponding to 21.94 dB. The two THD results indicate similar harmonic content under those particular test conditions; they do not establish broadband noise performance.
+\fig{p2_15_1.png}{.72}{Original output response during the supply-ripple test.}
+\newpage
+\section{Phase II / Specification review}
+\begin{tabularx}{\linewidth}{@{}Xll@{}}\toprule Metric & Target & Source result / review\\\midrule
+Closed-loop gain at 1 kHz & 18--22 & 20.65 (reported)\\
+Load & $50\,\Omega$ & $50\,\Omega$ in schematic\\
+Feedback resistors & 10--200 k$\Omega$ & 9/180 k$\Omega$; below limit\\
+Output swing & $16\,\mathrm{V_{pp}}$ & Large-signal test; inconsistent values\\
+Efficiency at 16 Vpp & $>60\%$ & 69.36\% from reported powers*\\
+THD, ordinary input & $<0.08\%$ & 0.375\%; exceeds strict target*\\
+THD, with noise & $<1\%$ & 0.374\% (reported)\\
+Power at 50 mV, 1 kHz & $\le190\,\mathrm{mW}$ & 178.5 mW (detail)*\\
+Differential input resistance & $>1\,\mathrm{M}\Omega$ & Ideal gate; not quantified\\
+Unloaded output resistance & $<50\,\Omega$ & $5\,\Omega$ (reported)\\
+PSRR & 10 mV test ripple & 21.94 dB (reported)\\
+Component cost & $\le200$ & 221 (report); over limit*\\\bottomrule\end{tabularx}
+\smallskip
+\small * Source inconsistencies: the ordinary THD threshold is 0.08\% on the requirements page but 0.8\% in the detailed test; power is 165 mW in the summary versus 178.5 mW in the detailed section. The large-signal summary lists 1.72 Vpp versus a 16 Vpp target; the bonus section also contains inconsistent decimal values. The reported cost of 221 implies a 10\% penalty using $2\%\lceil(221-200)/5\rceil$, not the original 8\%. The submitted schematic has eight resistors and one explicit capacitor; the source cost table counts two capacitors. No unverified bonus claim is made.\normalsize
+\subsection{Impedance measurement}
+To measure input impedance, apply an AC test source and evaluate $Z_{\mathrm{in}}=V_{\mathrm{test}}/I_{\mathrm{test}}$. An ideal MOSFET gate can give a nearly zero current in the simplified model; leakage and capacitance are not necessarily represented accurately. To measure output impedance, zero the input, remove the load, maintain the feedback path and inject an AC test source at the output. The original report gives approximately $5\,\Omega$ at midband.
+\fig{p2_17_1.png}{.88}{Original output-impedance frequency response.}
+\newpage
+\section{Phase II / Audio demonstration and next steps}
+The original project used a real WAV input to illustrate audio amplification. The report describes a nominal input voltage of approximately $\pm60\,\mathrm{mV}$ and output near $\pm1.2\,\mathrm V$, consistent with a gain around 20. The archived WAV files were inspected separately: the input and PCM-converted copy are stereo at 48 kHz (3.32 s), while the output is mono at 44.1 kHz (4 s). The source describes a mono 44.1 kHz input, so the exact conversion and alignment cannot be reconstructed from the supplied notebook alone.
+\pair{p2_18_1.png}{Original audio-input demonstration.}{p2_19_1.png}{Original amplified waveform.}
+\subsection{Reproducing the simulations}
+Open each \texttt{amplifier.asc} in LTspice. The Phase I circuit contains a 4 ms transient command and commented operating-point and AC sweep directives. Phase II has a 5 ms transient, a 1 kHz Fourier analysis and average-power measurements. To reproduce the additional tests, save a separate schematic copy for each configuration: operating point, AC sweep, common-mode excitation, load removal, supply ripple or audio input. The supplied Phase II schematic currently uses a sine source, not a WAV source. The \texttt{.meas AC Rout} expression in the original circuit uses load current and does not by itself measure unloaded output resistance.
+\subsection{Engineering conclusion}
+The project illustrates the transition from a high-open-loop-gain amplifier to a feedback-controlled power amplifier, with attention to bias, output loading, crossover distortion and supply sensitivity. The next steps are to reconcile the specification table with a single set of documented LTspice test benches, verify loop stability and the device current limits, and optimize component cost. The 2N3904/2N3906-based models require particular care at large load currents: simulation alone does not establish hardware thermal or safe-operating-area suitability.
+\vfill
+{\small\color{muted} Source: the author's Phase I (13 pages) and Phase II (23 pages) Electronics II reports, original LTspice schematics and supplied audio notebook. This is a reorganized English technical portfolio report, not a line-by-line translation. No hardware measurements or new LTspice results are claimed.}
+\end{document}
